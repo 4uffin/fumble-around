@@ -2,12 +2,14 @@ package gmi
 
 import (
 	"context"
-	"crypto/rand"
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"io"
+	"math"
+	"math/rand"
 	"net/url"
+	"strconv"
+	"strings"
 	"time"
 
 	"code.betamike.com/mediocregopher/fumble-around/page"
@@ -73,14 +75,36 @@ func (s *Server) pagesNextHandler(
 		return
 	}
 
-	for try := 0; try < 10; try++ {
-		var id uint64
-		if err := binary.Read(rand.Reader, binary.BigEndian, &id); err != nil {
-			s.serverSideError(ctx, rw, "generating random id: %w", err)
-			return
-		}
+	highestIDF64 := float64(highestID)
 
-		id = id % highestID
+	if q := r.URL.RawQuery; q != "" {
+		if lastIDStr, _, ok := strings.Cut(q, "-"); ok {
+			lastID, err := strconv.ParseUint(lastIDStr, 10, 64)
+			if err != nil {
+				s.renderError(ctx, rw, "Invalid query in URL")
+				return
+			}
+
+			lastIDF64 := float64(lastID)
+
+			// In general we want to ensure that the next chosen ID is less than
+			// (older than) the last, so there's less chance of a user getting
+			// repeated content. However once we get too low this becomes
+			// counterproductive, so once the user 20% through the catalog we
+			// open it back up to them (by not overwriting highest ID).
+			if lastIDF64/highestIDF64 > 0.2 {
+				highestID = lastID
+				highestIDF64 = float64(highestID)
+			}
+		}
+	}
+
+	for try := 0; try < 10; try++ {
+		var (
+			x  = rand.Float64()
+			y  = 1 - math.Pow(x, 1.75)
+			id = uint64(highestIDF64 * y)
+		)
 
 		p, err := s.pageStore.Get(ctx, id)
 		if errors.Is(err, page.ErrNotFound) {
@@ -91,6 +115,7 @@ func (s *Server) pagesNextHandler(
 		}
 
 		ctx := mctx.Annotate(ctx, "pageID", p.ID, "pageURL", p.URL)
+		s.logger.Info(ctx, "Serving page")
 
 		res, err := page.Get(ctx, s.geminiClient, p.URL)
 		if err != nil {
@@ -101,7 +126,9 @@ func (s *Server) pagesNextHandler(
 		body := page.NewBodyRewriter(res.Body, p.URL)
 		defer body.Close()
 
-		nextURL := fmt.Sprintf("%s?%d", r.URL.Path, time.Now().UnixNano())
+		nextURL := fmt.Sprintf(
+			"%s?%d-%d", r.URL.Path, p.ID, time.Now().UnixNano(),
+		)
 
 		s.renderTpl(ctx, "pages/next_header.gmi", rw, struct {
 			URL     string

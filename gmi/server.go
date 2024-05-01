@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand"
 	"sync"
 	"text/template"
 	"time"
@@ -47,6 +48,8 @@ func NewServer(
 ) (
 	*Server, error,
 ) {
+	rand.Seed(time.Now().UnixNano())
+
 	certStore := new(certificate.Store)
 	if err := certStore.Load(certDirPath); err != nil {
 		return nil, fmt.Errorf("loading certificate directory: %w", err)

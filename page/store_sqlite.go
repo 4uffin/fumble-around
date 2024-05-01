@@ -21,7 +21,9 @@ var migrations = &migrate.MemoryMigrationSource{Migrations: []*migrate.Migration
 				url               TEXT NOT NULL,
 				submitted_at_nano INTEGER NOT NULL,
 				UNIQUE (url)
-			) STRICT
+			) STRICT;
+
+			CREATE INDEX pages_submitted_at_nano ON pages (submitted_at_nano);
 		`},
 	},
 }}
@@ -145,12 +147,14 @@ func (s *SQLiteStore) GetStatistics(
 		lastSubmittedAtNano int64
 		submissionsLast24H  uint64
 	)
+
 	err := s.db.
 		QueryRowContext(
 			ctx,
 			`SELECT id, submitted_at_nano FROM pages ORDER BY id DESC LIMIT 1`,
 		).
 		Scan(&numPages, &lastSubmittedAtNano)
+
 	if errors.Is(err, sql.ErrNoRows) {
 		return Statistics{}, nil
 	} else if err != nil {
@@ -164,6 +168,7 @@ func (s *SQLiteStore) GetStatistics(
 			now.Add(-24*time.Hour).UnixNano(),
 		).
 		Scan(&submissionsLast24H)
+
 	if err != nil {
 		return Statistics{}, fmt.Errorf("counting submissions last 24 hour")
 	}
