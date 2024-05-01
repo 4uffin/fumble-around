@@ -108,15 +108,18 @@ func (s *Server) pagesNextHandler(
 			id = uint64(highestIDF64 * y)
 		)
 
+		ctx := mctx.Annotate(ctx, "pageID", id)
+
 		p, err := s.pageStore.Get(ctx, id)
 		if errors.Is(err, page.ErrNotFound) {
+			s.logger.WarnString(ctx, "Page not found")
 			continue
 		} else if err != nil {
 			s.serverSideError(ctx, rw, "getting page %d: %w", id, err)
 			return
 		}
 
-		ctx := mctx.Annotate(ctx, "pageID", p.ID, "pageURL", p.URL)
+		ctx = mctx.Annotate(ctx, "pageURL", p.URL)
 		s.logger.Info(ctx, "Serving page")
 
 		res, err := page.Get(ctx, s.geminiClient, p.URL)
