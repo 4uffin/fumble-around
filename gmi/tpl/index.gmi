@@ -6,13 +6,15 @@ Fumble Around is gemspace's simplest discovery engine. Hit the link below to dis
 
 Fumble Around is run off of user-submitted content. If there's a page in gemspace which you find fun or interesting, please submit it so others can find it too!
 
-=> /pages/submit.gmi 🔗 Submit a Page
+=> /pages/submit.gmi 📥 Submit a Page
 
 ## Statistics
 
-Total pages discovered: {{ .Payload.NumPages }}
-Last submission: {{ .Payload.LastSubmissionString }} ago
-New pages submitted in the last 24H: {{ .Payload.SubmissionsLast24H }}
+```
+Total pages discovered................ {{ .Payload.NumPages }}
+Last submission....................... {{ .Payload.LastSubmissionString }} ago
+New pages submitted in the last 24H... {{ .Payload.SubmissionsLast24H }}
+```
 
 ## About
 

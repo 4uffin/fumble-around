@@ -1,4 +1,4 @@
-=> {{ .Payload.URL }}
+=> {{ .Payload.URL }} 👉 Visit {{ .Payload.URL }} Directly
 
 => {{ .Payload.NextURL }} 🔦 Fumble some more...
 

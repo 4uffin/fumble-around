@@ -38,6 +38,7 @@ func (s *Server) pagesSubmitHandler(
 	u, err := page.ParseURL(urlStr)
 	if err != nil {
 		body := `The submitted URL isn't valid. %w.
+
 => %s Try a different URL`
 		s.renderError(ctx, rw, body, err, r.URL.Path)
 		return
@@ -46,6 +47,7 @@ func (s *Server) pagesSubmitHandler(
 	res, err := page.Get(ctx, s.geminiClient, u)
 	if err != nil {
 		body := `The submitted URL does not lead to a suitable capsule page. %w.
+
 => %s Try a different URL`
 		s.renderError(ctx, rw, body, err, r.URL.Path)
 		return

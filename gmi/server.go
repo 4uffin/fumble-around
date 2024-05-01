@@ -56,14 +56,11 @@ func NewServer(
 	}
 	certStore.Register(hostname)
 
-	mux := new(gemini.Mux)
-
 	s := &Server{
 		logger:    logger,
 		pageStore: pageStore,
 		server: &gemini.Server{
 			Addr:           addr,
-			Handler:        mux,
 			ReadTimeout:    10 * time.Second,
 			WriteTimeout:   10 * time.Second,
 			GetCertificate: certStore.Get,
@@ -76,7 +73,7 @@ func NewServer(
 		return nil, fmt.Errorf("loading templates: %w", err)
 	}
 
-	s.setupHandlers(mux)
+	s.server.Handler = s.newHandler()
 
 	s.wg.Add(1)
 	go func() {
@@ -133,9 +130,14 @@ func (s *Server) indexHandler(
 	})
 }
 
-func (s *Server) setupHandlers(mux *gemini.Mux) {
+func (s *Server) newHandler() gemini.Handler {
+	mux := new(gemini.Mux)
 	mux.HandleFunc("/", s.indexHandler)
 	mux.HandleFunc("/index.gmi", s.indexHandler)
 	mux.HandleFunc("/pages/submit.gmi", s.pagesSubmitHandler)
 	mux.HandleFunc("/pages/next.gmi", s.pagesNextHandler)
+
+	h := gemini.Handler(mux)
+	h = s.logReqMiddleware(h)
+	return h
 }
