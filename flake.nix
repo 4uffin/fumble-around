@@ -28,7 +28,11 @@
     devShell = pkgs.mkShell {
       buildInputs = [ pkgs.go pkgs.sqlite pkgs.amfora ];
       shellHook = ''
-        echo "TODO: test environment"
+        export FUMBLE_AROUND_STORE_DIR="/tmp/fumble-around"
+        mkdir -p "$FUMBLE_AROUND_STORE_DIR"
+
+        echo "Loading test data...."
+        go run ./cmd/load-test-data
       '';
     };
 

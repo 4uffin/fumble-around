@@ -1,0 +1,14 @@
+gemini://mediocregopher.com
+gemini://skyjake.fi/~Cosmos/
+gemini://calcuode.com/gmisub-aggregate.gmi
+gemini://bbs.geminispace.org
+gemini://station.martinrue.com/
+gemini://warmedal.se/~antenna/
+gemini://hidden.nexus/feed
+gemini://flounder.online
+gemini://skyjake.fi/lagrange/
+gemini://scrollprotocol.us.to/software/profectus/
+gemini://tilde.cafe/~spellbinding/
+gemini://gemini.cyberbot.space/smolzine/
+gemini://gemini.ucant.org/heterodox-tech/index.gemini
+gemini://whither.smol.pub/

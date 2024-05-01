@@ -14,11 +14,22 @@ import (
 	"code.betamike.com/mediocregopher/mediocre-go-lib/mlog"
 )
 
+func envToStringFlag(flag *string, envvar string) {
+	v := os.Getenv(envvar)
+	if v != "" {
+		*flag = v
+	}
+}
+
 func main() {
-	storeDir := flag.String("store-dir", "", "Path to directory which will be used for storage. If empty then a temporary directory will be created")
-	addr := flag.String("addr", ":5965", "Address to listen on")
-	hostname := flag.String("hostname", "fumble-around.localhost", "Hostname the service will serve itself on")
+	storeDir := flag.String("store-dir", "", "Path to directory which will be used for storage. If empty then a temporary directory will be created (envvar: FUMBLE_AROUND_STORE_DIR)")
+	addr := flag.String("addr", ":5965", "Address to listen on (envvar: FUMBLE_AROUND_ADDR)")
+	hostname := flag.String("hostname", "fumble-around.localhost", "Hostname the service will serve itself on (envvar: FUMBLE_AROUND_HOSTNAME)")
 	flag.Parse()
+
+	envToStringFlag(storeDir, "FUMBLE_AROUND_STORE_DIR")
+	envToStringFlag(addr, "FUMBLE_AROUND_ADDR")
+	envToStringFlag(hostname, "FUMBLE_AROUND_HOSTNAME")
 
 	var (
 		ctx    = context.Background()
