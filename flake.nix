@@ -12,18 +12,18 @@
 
   in {
 
-    #defaultPackage = pkgs.buildGoModule {
-    #  pname = "mediocre-blog";
-    #  version = "dev";
-    #  src = ./src;
+    defaultPackage = pkgs.buildGoModule {
+      pname = "fumble-around";
+      version = "dev";
+      src = ./.;
 
-    #  vendorSha256 = "sha256-dK7SDo9wvWKs6S8nnKFbTLvqipTFXVuV6rYTwgdbLBQ=";
+      vendorSha256 = "sha256-zW6cykU6z4PC/koHhN+rJtLquwfa+gm5UmKpvPXLxwY=";
 
-    #  subPackages = [ "cmd/mediocre-blog" ];
+      subPackages = [ "cmd/fumble-around" ];
 
-    #  # disable tests
-    #  checkPhase = '''';
-    #};
+      # disable tests
+      checkPhase = '''';
+    };
 
     devShell = pkgs.mkShell {
       buildInputs = [ pkgs.go pkgs.sqlite pkgs.amfora ];
