@@ -133,3 +133,44 @@ func (s *SQLiteStore) HighestID(ctx context.Context) (uint64, error) {
 
 	return id, err
 }
+
+// GetStatistics implements the method for the Store interface.
+func (s *SQLiteStore) GetStatistics(
+	ctx context.Context, now time.Time,
+) (
+	Statistics, error,
+) {
+	var (
+		numPages            uint64
+		lastSubmittedAtNano int64
+		submissionsLast24H  uint64
+	)
+	err := s.db.
+		QueryRowContext(
+			ctx,
+			`SELECT id, submitted_at_nano FROM pages ORDER BY id DESC LIMIT 1`,
+		).
+		Scan(&numPages, &lastSubmittedAtNano)
+	if errors.Is(err, sql.ErrNoRows) {
+		return Statistics{}, nil
+	} else if err != nil {
+		return Statistics{}, fmt.Errorf("selecting most recent page: %w", err)
+	}
+
+	err = s.db.
+		QueryRowContext(
+			ctx,
+			`SELECT COUNT(*) FROM pages WHERE submitted_at_nano > ?`,
+			now.Add(-24*time.Hour).UnixNano(),
+		).
+		Scan(&submissionsLast24H)
+	if err != nil {
+		return Statistics{}, fmt.Errorf("counting submissions last 24 hour")
+	}
+
+	return Statistics{
+		NumPages:           numPages,
+		LastSubmission:     time.Unix(0, lastSubmittedAtNano).UTC(),
+		SubmissionsLast24H: submissionsLast24H,
+	}, nil
+}

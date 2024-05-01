@@ -15,7 +15,7 @@ import (
 	"git.sr.ht/~adnano/go-gemini"
 )
 
-func (s *Server) PagesSubmitHandler(
+func (s *Server) pagesSubmitHandler(
 	ctx context.Context, rw gemini.ResponseWriter, r *gemini.Request,
 ) {
 	if r.URL.RawQuery == "" {
@@ -61,7 +61,7 @@ func (s *Server) PagesSubmitHandler(
 	})
 }
 
-func (s *Server) PagesNextHandler(
+func (s *Server) pagesNextHandler(
 	ctx context.Context, rw gemini.ResponseWriter, r *gemini.Request,
 ) {
 	highestID, err := s.pageStore.HighestID(ctx)
@@ -103,7 +103,7 @@ func (s *Server) PagesNextHandler(
 
 		nextURL := fmt.Sprintf("%s?%d", r.URL.Path, time.Now().UnixNano())
 
-		s.renderTpl(ctx, "pages/next.gmi", rw, struct {
+		s.renderTpl(ctx, "pages/next_header.gmi", rw, struct {
 			URL     string
 			NextURL string
 		}{

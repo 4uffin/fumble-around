@@ -6,6 +6,13 @@ import (
 	"time"
 )
 
+// Statistics are returned from the GetStatistics method.
+type Statistics struct {
+	NumPages           uint64
+	LastSubmission     time.Time
+	SubmissionsLast24H uint64
+}
+
 // Store defines an interface for the storage and retrieval of Pages.
 type Store interface {
 	// Submit stores a URL so that it can be retrieved later, returning the ID
@@ -24,4 +31,8 @@ type Store interface {
 	// HighestID returns the largest Page ID in the store, or zero if there is
 	// nothing stored.
 	HighestID(ctx context.Context) (uint64, error)
+
+	// GetStatistics returns datapoints about the current pages dataset.
+	// Statistics will be the empty value if there is no data.
+	GetStatistics(ctx context.Context, now time.Time) (Statistics, error)
 }

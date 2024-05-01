@@ -111,7 +111,28 @@ func (s *Server) serverSideError(
 	)
 }
 
+func (s *Server) indexHandler(
+	ctx context.Context, rw gemini.ResponseWriter, r *gemini.Request,
+) {
+	now := time.Now()
+	stats, err := s.pageStore.GetStatistics(ctx, now)
+	if err != nil {
+		s.serverSideError(ctx, rw, "getting stats: %w", err)
+		return
+	}
+
+	s.renderTpl(ctx, "index.gmi", rw, struct {
+		page.Statistics
+		LastSubmissionString string
+	}{
+		Statistics:           stats,
+		LastSubmissionString: now.Sub(stats.LastSubmission).Truncate(time.Minute).String(),
+	})
+}
+
 func (s *Server) setupHandlers(mux *gemini.Mux) {
-	mux.HandleFunc("/pages/submit.gmi", s.PagesSubmitHandler)
-	mux.HandleFunc("/pages/next.gmi", s.PagesNextHandler)
+	mux.HandleFunc("/", s.indexHandler)
+	mux.HandleFunc("/index.gmi", s.indexHandler)
+	mux.HandleFunc("/pages/submit.gmi", s.pagesSubmitHandler)
+	mux.HandleFunc("/pages/next.gmi", s.pagesNextHandler)
 }

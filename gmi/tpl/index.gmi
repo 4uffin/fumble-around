@@ -1,0 +1,25 @@
+# Fumble Around
+
+Fumble Around is gemspace's simplest discovery engine. Hit the link below to discover a new page (hopefully!), and check the top of the page for a link to the next discovery. Smash that "Fumble some more..." button to your heart's content.
+
+=> /pages/next.gmi 🔦 Start fumbling!
+
+Fumble Around is run off of user-submitted content. If there's a page in gemspace which you find fun or interesting, please submit it so others can find it too!
+
+=> /pages/submit.gmi 🔗 Submit a Page
+
+## Statistics
+
+Total pages discovered: {{ .Payload.NumPages }}
+Last submission: {{ .Payload.LastSubmissionString }} ago
+New pages submitted in the last 24H: {{ .Payload.SubmissionsLast24H }}
+
+## About
+
+Fumble Around was written as a quick one-day hack to see how quickly a discovery engine for gemini could be created. Pages to display are chosen more or less randomly, with some weighting towards pages submitted more recently.
+
+For now Fumble Around is implemented as a simple proof-of-concept, and runs on the desktop computer sitting in my living room. Please be gentle and forgiving!
+
+=> mailto:me@mediocregopher All bugs, requests, and questions can be directed to my email.
+
+Source code forthcoming...

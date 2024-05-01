@@ -1,7 +1,0 @@
-You've discovered {{ .Payload.URL }}! The page's contents are reproduced below the break.
-
-=> {{ .Payload.NextURL }} Fumble some more...
-
-=> / Fumble Around Homepage
-
------
