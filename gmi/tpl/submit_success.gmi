@@ -1,0 +1,5 @@
+# URL Submitted! 🎉🌟📈💯👏
+
+URL '{{ .Payload.URL }}' has successfully been submitted, and will be shown to other users as they fumble around.
+
+Thank you!

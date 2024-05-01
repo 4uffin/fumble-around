@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"net"
 	"sync"
+	"text/template"
 	"time"
 
-	"code.betamike.com/mediocregopher/mediocre-go-lib/mctx"
+	"code.betamike.com/mediocregopher/fumble-around/page"
 	"code.betamike.com/mediocregopher/mediocre-go-lib/mlog"
 	"git.sr.ht/~adnano/go-gemini"
 	"git.sr.ht/~adnano/go-gemini/certificate"
@@ -16,19 +16,33 @@ import (
 
 // Server manages the gemini server which serves the fumble-around service.
 type Server struct {
-	addr   string
+	logger    *mlog.Logger
+	pageStore page.Store
+
 	server *gemini.Server
 	wg     sync.WaitGroup
+
+	tpls *template.Template
+}
+
+type errorLogWrapper struct {
+	ctx    context.Context
+	logger *mlog.Logger
+}
+
+func (l errorLogWrapper) Printf(fmtStr string, args ...any) {
+	err := fmt.Errorf(fmtStr, args...)
+	l.logger.Error(l.ctx, "Internal error in gemini server library", err)
 }
 
 // NewServer returns a Server instance which is listening on the given address
 // and which will use the given directory to create/manage TLS certificates for
 // the given hostname.
-//
-// If addr's port is 0 then one will be randomly chosen.
 func NewServer(
-	ctx context.Context, logger *mlog.Logger,
+	ctx context.Context,
+	logger *mlog.Logger,
 	addr, certDirPath, hostname string,
+	pageStore page.Store,
 ) (
 	*Server, error,
 ) {
@@ -38,31 +52,37 @@ func NewServer(
 	}
 	certStore.Register(hostname)
 
-	l, err := net.Listen("tcp", addr)
-	if err != nil {
-		return nil, fmt.Errorf("creating tcp listener: %w", err)
-	}
-
-	ctx = mctx.Annotate(ctx, "addr", addr)
-	logger.Info(ctx, "Initializing gemini server")
+	mux := new(gemini.Mux)
 
 	s := &Server{
-		addr: l.Addr().String(),
+		logger:    logger,
+		pageStore: pageStore,
 		server: &gemini.Server{
-			Handler:        nil, // TODO
+			Addr:           addr,
+			Handler:        mux,
 			ReadTimeout:    10 * time.Second,
 			WriteTimeout:   10 * time.Second,
 			GetCertificate: certStore.Get,
+			ErrorLog:       errorLogWrapper{ctx, logger},
 		},
 	}
+
+	if err := s.loadTpls(); err != nil {
+		return nil, fmt.Errorf("loading templates: %w", err)
+	}
+
+	s.setupHandlers(mux)
 
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
-		err := s.server.Serve(context.Background(), l)
+
+		logger.Info(ctx, "Serving requests")
+		err := s.server.ListenAndServe(context.Background())
 		if err != nil && !errors.Is(err, context.Canceled) {
 			logger.Fatal(ctx, "Failed to serve gemini server connection", err)
 		}
+		logger.Info(ctx, "Stopped serving requests")
 	}()
 
 	return s, nil
@@ -76,4 +96,19 @@ func (s *Server) Shutdown(ctx context.Context) error {
 	}
 	s.wg.Wait()
 	return nil
+}
+
+func (s *Server) serverSideError(
+	ctx context.Context, rw gemini.ResponseWriter, fmtStr string, args ...any,
+) {
+	err := fmt.Errorf(fmtStr, args...)
+	s.logger.Error(ctx, "Server-side error", err)
+	rw.WriteHeader(
+		gemini.StatusTemporaryFailure,
+		"There was an unexpected error on the server, please try again later",
+	)
+}
+
+func (s *Server) setupHandlers(mux *gemini.Mux) {
+	mux.HandleFunc("/submit.gmi", s.SubmitHandler)
 }

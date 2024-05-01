@@ -49,6 +49,10 @@ func NewSQLiteStore(path string) (*SQLiteStore, error) {
 		return nil, fmt.Errorf("opening sqlite file at %q: %w", path, err)
 	}
 
+	// go-sqlite doesn't support multiple go-routines, this is equivalent to
+	// wrapping each call to the db in a mutex.
+	db.SetMaxOpenConns(1)
+
 	if _, err := migrate.Exec(db, "sqlite3", migrations, migrate.Up); err != nil {
 		return nil, fmt.Errorf("running migrations: %w", err)
 	}
