@@ -22,7 +22,8 @@ type Server struct {
 	server *gemini.Server
 	wg     sync.WaitGroup
 
-	tpls *template.Template
+	tpls         *template.Template
+	geminiClient *gemini.Client
 }
 
 type errorLogWrapper struct {
@@ -65,6 +66,7 @@ func NewServer(
 			GetCertificate: certStore.Get,
 			ErrorLog:       errorLogWrapper{ctx, logger},
 		},
+		geminiClient: new(gemini.Client),
 	}
 
 	if err := s.loadTpls(); err != nil {
@@ -110,5 +112,6 @@ func (s *Server) serverSideError(
 }
 
 func (s *Server) setupHandlers(mux *gemini.Mux) {
-	mux.HandleFunc("/submit.gmi", s.SubmitHandler)
+	mux.HandleFunc("/pages/submit.gmi", s.PagesSubmitHandler)
+	mux.HandleFunc("/pages/next.gmi", s.PagesNextHandler)
 }
