@@ -22,6 +22,6 @@ Fumble Around was written as a quick one-day hack to see how quickly a discovery
 
 For now Fumble Around is implemented as a simple proof-of-concept, and runs on the desktop computer sitting in my living room. Please be gentle and forgiving!
 
-=> mailto:me@mediocregopher All bugs, requests, and questions can be directed to my email.
+=> mailto:me@mediocregopher.com All bugs, requests, and questions can be directed to my email.
 
 Source code forthcoming...
