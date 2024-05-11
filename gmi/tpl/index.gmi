@@ -24,4 +24,4 @@ For now Fumble Around is implemented as a simple proof-of-concept, and runs on t
 
 => mailto:me@mediocregopher.com All bugs, requests, and questions can be directed to my email.
 
-Source code forthcoming...
+=> https://dev.mediocregopher.com/fumble-around/ Source code can be found here.

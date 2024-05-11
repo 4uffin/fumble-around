@@ -9,8 +9,8 @@ import (
 	"text/template"
 	"time"
 
-	"code.betamike.com/mediocregopher/fumble-around/page"
-	"code.betamike.com/mediocregopher/mediocre-go-lib/mlog"
+	"dev.mediocregopher.com/fumble-around.git/page"
+	"dev.mediocregopher.com/mediocre-go-lib.git/mlog"
 	"git.sr.ht/~adnano/go-gemini"
 	"git.sr.ht/~adnano/go-gemini/certificate"
 )

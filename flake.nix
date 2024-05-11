@@ -17,7 +17,7 @@
       version = "dev";
       src = ./.;
 
-      vendorSha256 = "sha256-zW6cykU6z4PC/koHhN+rJtLquwfa+gm5UmKpvPXLxwY=";
+      vendorSha256 = "sha256-qY2/Ixrse84hDBkyEMvJHOaPSVVradccRDJHgfyCIYw=";
 
       subPackages = [ "cmd/fumble-around" ];
 

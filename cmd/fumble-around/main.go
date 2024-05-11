@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"time"
 
-	"code.betamike.com/mediocregopher/fumble-around/gmi"
-	"code.betamike.com/mediocregopher/fumble-around/page"
-	"code.betamike.com/mediocregopher/mediocre-go-lib/mctx"
-	"code.betamike.com/mediocregopher/mediocre-go-lib/mlog"
+	"dev.mediocregopher.com/fumble-around.git/gmi"
+	"dev.mediocregopher.com/fumble-around.git/page"
+	"dev.mediocregopher.com/mediocre-go-lib.git/mctx"
+	"dev.mediocregopher.com/mediocre-go-lib.git/mlog"
 )
 
 func envToStringFlag(flag *string, envvar string) {

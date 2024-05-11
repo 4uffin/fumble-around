@@ -13,7 +13,7 @@ import (
 	"strings"
 	"text/template"
 
-	"code.betamike.com/mediocregopher/mediocre-go-lib/mctx"
+	"dev.mediocregopher.com/mediocre-go-lib.git/mctx"
 	"git.sr.ht/~adnano/go-gemini"
 )
 
