@@ -102,6 +102,10 @@ func (s *Server) pagesNextHandler(
 	}
 
 	for try := 0; try < 10; try++ {
+		if ctx.Err() != nil {
+			break
+		}
+
 		var (
 			x  = rand.Float64()
 			y  = 1 - math.Pow(x, 1.75)
@@ -120,14 +124,21 @@ func (s *Server) pagesNextHandler(
 		}
 
 		ctx = mctx.Annotate(ctx, "pageURL", p.URL)
-		s.logger.Info(ctx, "Serving page")
 
-		res, err := page.Get(ctx, s.geminiClient, p.URL)
+		var res *gemini.Response
+		{
+			s.logger.Info(ctx, "Getting page")
+			ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
+			res, err = page.Get(ctx, s.geminiClient, p.URL)
+			cancel()
+		}
+
 		if err != nil {
 			s.logger.Warn(ctx, "Getting page failed", err)
 			continue
 		}
 
+		s.logger.Info(ctx, "Serving page")
 		body := page.NewBodyRewriter(res.Body, p.URL)
 		defer body.Close()
 
