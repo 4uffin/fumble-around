@@ -129,8 +129,11 @@ func (s *Server) pagesNextHandler(
 		{
 			s.logger.Info(ctx, "Getting page")
 			ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
-			res, err = page.Get(ctx, s.geminiClient, p.URL)
-			cancel()
+			if res, err = page.Get(ctx, s.geminiClient, p.URL); err != nil {
+				cancel()
+			} else {
+				defer cancel()
+			}
 		}
 
 		if err != nil {
