@@ -36,7 +36,9 @@ func ParseURL(str string) (*url.URL, error) {
 	}
 
 	u.Scheme = strings.ToLower(u.Scheme)
-	if u.Scheme != "gemini" {
+	if u.Scheme == "" {
+		u.Scheme = "gemini"
+	} else if u.Scheme != "gemini" {
 		return nil, errors.New("The URL must start with 'gemini://'")
 	}
 
