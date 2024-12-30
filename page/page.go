@@ -30,15 +30,17 @@ type Page struct {
 //
 // The returned error can be displayed to a user.
 func ParseURL(str string) (*url.URL, error) {
+	if !strings.HasPrefix(strings.ToLower(str), "gemini://") {
+		str = "gemini://" + str
+	}
+
 	u, err := url.Parse(str)
 	if err != nil {
 		return nil, errors.New("Submission is not a URL")
 	}
 
 	u.Scheme = strings.ToLower(u.Scheme)
-	if u.Scheme == "" {
-		u.Scheme = "gemini"
-	} else if u.Scheme != "gemini" {
+	if u.Scheme != "gemini" {
 		return nil, errors.New("The URL must start with 'gemini://'")
 	}
 

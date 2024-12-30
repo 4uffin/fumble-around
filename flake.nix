@@ -26,7 +26,12 @@
     };
 
     devShell = pkgs.mkShell {
-      buildInputs = [ pkgs.go pkgs.sqlite pkgs.amfora ];
+      buildInputs = [
+        pkgs.go
+        pkgs.gopls
+        pkgs.sqlite
+        pkgs.amfora
+      ];
       shellHook = ''
         export FUMBLE_AROUND_STORE_DIR="/tmp/fumble-around"
         mkdir -p "$FUMBLE_AROUND_STORE_DIR"
